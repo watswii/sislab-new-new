@@ -4,7 +4,7 @@
 <div class="container-fluid px-0">
     <div class="row justify-content-center">
         <div class="col-md-7">
-            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-body">
+            <div class="card border border-secondary-subtle shadow-sm rounded-4 p-4 p-md-5 bg-body">
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h4 class="fw-bold mb-0 text-body">
                         <i class="bi bi-box-seam text-primary me-2"></i>Tambah Barang Baru
@@ -24,40 +24,39 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-semibold text-body">Nama Barang</label>
-                        <input type="text" name="nama_barang" class="form-control rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle" placeholder="Contoh: Laptop Asus ROG" required>
+                        <label class="form-label fw-semibold text-body">Nama Barang <span class="text-danger">*</span></label>
+                        <input type="text" name="nama_barang" class="form-control rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle @error('nama_barang') is-invalid @enderror" value="{{ old('nama_barang') }}" placeholder="Contoh: Laptop Asus ROG" required>
+                        @error('nama_barang')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-semibold text-body">Kategori</label>
-                        <select name="kategori_id" class="form-select rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle" required>
+                        <label class="form-label fw-semibold text-body">Stok Barang <span class="text-danger">*</span></label>
+                        <input type="number" name="stok" class="form-control rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle" value="{{ old('stok', 0) }}" min="0" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-body">Kategori <span class="text-danger">*</span></label>
+                        <select name="kategori_id" class="form-select rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle @error('kategori_id') is-invalid @enderror" required>
                             <option value="">-- Pilih Kategori --</option>
                             @foreach($kategoris as $kategori)
-                                <option value="{{ $kategori->id }}">{{ $kategori->nama_kategori }}</option>
+                                <option value="{{ $kategori->id }}" {{ old('kategori_id') == $kategori->id ? 'selected' : '' }}>{{ $kategori->nama_kategori }}</option>
                             @endforeach
                         </select>
+                        @error('kategori_id')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label fw-semibold text-body">Merk (Opsional)</label>
-                        <input type="text" name="merk" class="form-control rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle" placeholder="Contoh: Asus">
+                        <input type="text" name="merk" class="form-control rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle" value="{{ old('merk') }}" placeholder="Contoh: Asus">
                     </div>
-
-           <div class="row">
-         <div class="col-md-6 mb-3">
-        <label class="form-label fw-semibold text-body">Denda Ringan (Rp)</label>
-        <input type="number" name="denda_ringan" class="form-control rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle" placeholder="Contoh: 30000" min="0">
-         </div>
-
-           <div class="col-md-6 mb-3">
-                 <label class="form-label fw-semibold text-body">Denda Berat (Rp)</label>
-              <input type="number" name="denda_berat" class="form-control rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle" placeholder="Contoh: 300000" min="0">
-                 </div>
-                </div>
 
                     <div class="mb-4">
                         <label class="form-label fw-semibold text-body">Spesifikasi (Opsional)</label>
-                        <textarea name="spesifikasi" rows="3" class="form-control rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle" placeholder="Tuliskan spesifikasi ringkas..."></textarea>
+                        <textarea name="spesifikasi" rows="3" class="form-control rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle" placeholder="Tuliskan spesifikasi ringkas...">{{ old('spesifikasi') }}</textarea>
                     </div>
 
                     <div class="d-flex justify-content-end gap-2">

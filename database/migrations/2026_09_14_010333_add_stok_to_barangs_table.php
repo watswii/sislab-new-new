@@ -9,15 +9,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('barangs', function (Blueprint $table) {
-            $table->decimal('denda_ringan', 12, 2)->default(0)->nullable()->after('merk');
-            $table->decimal('denda_berat', 12, 2)->default(0)->nullable()->after('denda_ringan');
+            $table->integer('stok')->default(0)->after('nama_barang');
         });
     }
 
     public function down(): void
     {
         Schema::table('barangs', function (Blueprint $table) {
-            $table->dropColumn(['denda_ringan', 'denda_berat']);
+            $table->dropColumn('stok');
         });
     }
 };

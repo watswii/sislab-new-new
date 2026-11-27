@@ -4,94 +4,194 @@ namespace App\Http\Controllers;
 
 use App\Models\PeminjamanRuangan;
 use App\Models\Ruangan;
-use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PeminjamanRuanganController extends Controller
 {
     public function index()
     {
-        $peminjamans = PeminjamanRuangan::with(['ruangan', 'user'])->latest()->get();
-        return view('admin.peminjaman-ruangan.index', compact('peminjamans'));
+        $totalPeminjaman = PeminjamanRuangan::count();
+        $peminjamans = PeminjamanRuangan::with('ruangan')->latest()->get();
+
+        return view('admin.peminjaman-ruangan.index', compact(
+            'peminjamans', 'totalPeminjaman'
+        ));
     }
 
     public function create()
     {
         $ruangans = Ruangan::all();
-        $users = User::all();
-
-        $latest = PeminjamanRuangan::latest()->first();
-        $nextId = $latest ? $latest->id + 1 : 1;
-        $autoKode = 'PRG-' . str_pad($nextId, 4, '0', STR_PAD_LEFT);
-
-        return view('admin.peminjaman-ruangan.create', compact('ruangans', 'users', 'autoKode'));
+        return view('admin.peminjaman-ruangan.create', compact('ruangans'));
     }
 
-   public function store(Request $request)
-{
-    $request->validate([
-        'kode_peminjaman' => 'required',
-        'user_id'         => 'required',
-        'ruangan_id'      => 'required',
-        'tgl_pinjam'      => 'required|date',
-        'tgl_selesai'     => 'required|date|after_or_equal:tgl_pinjam',
-        'jam_mulai'       => 'required',
-        'jam_selesai'     => 'required',
-        'keperluan'       => 'required|string',
-    ]);
-
-    try {
-        PeminjamanRuangan::create([
-            'kode_peminjaman' => $request->kode_peminjaman,
-            'user_id'         => $request->user_id,
-            'ruangan_id'      => $request->ruangan_id,
-            'tgl_pinjam'      => $request->tgl_pinjam,
-            'tgl_selesai'     => $request->tgl_selesai,
-            'jam_mulai'       => $request->jam_mulai,
-            'jam_selesai'     => $request->jam_selesai,
-            'surat_pengantar' => '-',
-            'keperluan'       => $request->keperluan,
-            'status'          => 'Dipinjam',
+    public function store(Request $request)
+    {
+        $request->validate([
+            'nama_peminjam' => 'required|string|max:255',
+            'instansi'      => 'nullable|string|max:255',
+            'ruangan_id'    => 'required|exists:ruangans,id',
+            'tgl_pinjam'    => 'required|date',
+            'tgl_selesai'   => 'required|date|after_or_equal:tgl_pinjam',
         ]);
+
+        // FIX: Hanya cek bentrok dengan transaksi yang statusnya MASIH AKTIF
+        $bentrok = PeminjamanRuangan::where('ruangan_id', $request->ruangan_id)
+            ->whereNotIn('status', ['Selesai', 'Ditolak', 'Batal'])
+            ->where(function ($query) use ($request) {
+                $query->whereBetween('tgl_pinjam', [$request->tgl_pinjam, $request->tgl_selesai])
+                      ->orWhereBetween('tgl_selesai', [$request->tgl_pinjam, $request->tgl_selesai])
+                      ->orWhere(function ($q) use ($request) {
+                          $q->where('tgl_pinjam', '<=', $request->tgl_pinjam)
+                            ->where('tgl_selesai', '>=', $request->tgl_selesai);
+                      });
+            })
+            ->exists();
+
+        if ($bentrok) {
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['ruangan_id' => 'Ruangan ini sedang dipinjam/terpakai pada rentang tanggal yang kamu pilih!']);
+        }
+
+        DB::transaction(function () use ($request) {
+            PeminjamanRuangan::create([
+                'kode_peminjaman' => 'PRJ-' . date('Ymd') . '-' . rand(100, 999),
+                'nama_peminjam'   => $request->nama_peminjam,
+                'instansi'        => $request->instansi,
+                'ruangan_id'      => $request->ruangan_id,
+                'tgl_pinjam'      => $request->tgl_pinjam,
+                'tgl_selesai'     => $request->tgl_selesai,
+                'status'          => 'Sedang Dipinjam',
+            ]);
+
+            // Update status fisik ruangan menjadi Dipinjam
+            Ruangan::where('id', $request->ruangan_id)->update(['status' => 'Dipinjam']);
+        });
 
         return redirect()->route('peminjaman-ruangan.index')->with('success', 'Data peminjaman ruangan berhasil disimpan!');
-    } catch (\Exception $e) {
-        return redirect()->back()->withInput()->with('error', 'Gagal menyimpan data: ' . $e->getMessage());
     }
-}
 
-    public function setujui($id)
+    public function edit($id)
     {
         $peminjaman = PeminjamanRuangan::findOrFail($id);
-        $peminjaman->update(['status' => 'Disetujui']);
+        $ruangans   = Ruangan::all();
 
-        return redirect()->route('peminjaman-ruangan.index')->with('success', 'Peminjaman ruangan disetujui!');
+        return view('admin.peminjaman-ruangan.edit', compact('peminjaman', 'ruangans'));
     }
 
-    public function tolak(Request $request, $id)
+    public function update(Request $request, $id)
     {
-        $request->validate(['alasan_penolakan' => 'required|string']);
-
         $peminjaman = PeminjamanRuangan::findOrFail($id);
-        $peminjaman->update([
-            'status'           => 'Ditolak',
-            'alasan_penolakan' => $request->alasan_penolakan
+
+        $request->validate([
+            'nama_peminjam' => 'required|string|max:255',
+            'instansi'      => 'nullable|string|max:255',
+            'ruangan_id'    => 'required|exists:ruangans,id',
+            'tgl_pinjam'    => 'required|date',
+            'tgl_selesai'   => 'required|date|after_or_equal:tgl_pinjam',
+            'status'        => 'required|string',
         ]);
 
-        return redirect()->route('peminjaman-ruangan.index')->with('success', 'Peminjaman ruangan ditolak.');
+        // FIX: Hanya cek bentrok jika status BARU bukan Selesai/Ditolak/Batal
+        if (!in_array($request->status, ['Selesai', 'Ditolak', 'Batal'])) {
+            $bentrok = PeminjamanRuangan::where('ruangan_id', $request->ruangan_id)
+                ->where('id', '!=', $id)
+                ->whereNotIn('status', ['Selesai', 'Ditolak', 'Batal'])
+                ->where(function ($query) use ($request) {
+                    $query->whereBetween('tgl_pinjam', [$request->tgl_pinjam, $request->tgl_selesai])
+                          ->orWhereBetween('tgl_selesai', [$request->tgl_pinjam, $request->tgl_selesai])
+                          ->orWhere(function ($q) use ($request) {
+                              $q->where('tgl_pinjam', '<=', $request->tgl_pinjam)
+                                ->where('tgl_selesai', '>=', $request->tgl_selesai);
+                          });
+                })
+                ->exists();
+
+            if ($bentrok) {
+                return redirect()->back()
+                    ->withInput()
+                    ->withErrors(['ruangan_id' => 'Ruangan ini sedang dipinjam oleh peminjaman lain pada rentang tanggal tersebut!']);
+            }
+        }
+
+        DB::transaction(function () use ($request, $peminjaman) {
+            // Update data peminjaman
+            $peminjaman->update([
+                'nama_peminjam' => $request->nama_peminjam,
+                'instansi'      => $request->instansi,
+                'ruangan_id'    => $request->ruangan_id,
+                'tgl_pinjam'    => $request->tgl_pinjam,
+                'tgl_selesai'   => $request->tgl_selesai,
+                'status'        => $request->status,
+            ]);
+
+            // Sync status tabel master Ruangan otomatis
+            if (in_array($request->status, ['Selesai', 'Ditolak', 'Batal'])) {
+                Ruangan::where('id', $request->ruangan_id)->update(['status' => 'Tersedia']);
+            } else {
+                Ruangan::where('id', $request->ruangan_id)->update(['status' => 'Dipinjam']);
+            }
+        });
+
+        return redirect()->route('peminjaman-ruangan.index')->with('success', 'Data peminjaman ruangan berhasil diperbarui!');
     }
 
-    public function selesai($id)
-{
-    try {
-        $peminjaman = PeminjamanRuangan::findOrFail($id);
-        $peminjaman->update([
-            'status' => 'Selesai'
-        ]);
+    public function checkKetersediaan(Request $request)
+    {
+        $tglPinjam  = $request->tgl_pinjam;
+        $tglSelesai = $request->tgl_selesai;
+        $ruanganId  = $request->ruangan_id;
 
-        return redirect()->back()->with('success', 'Peminjaman ruangan telah diselesaikan!');
-    } catch (\Exception $e) {
-        return redirect()->back()->with('error', 'Gagal memperbarui status: ' . $e->getMessage());
+        if (!$tglPinjam || !$tglSelesai || !$ruanganId) {
+            return response()->json(['status' => 'Pilih tanggal terlebih dahulu']);
+        }
+
+        // FIX: Hanya cek bentrok dari transaksi yang belum selesai
+        $bentrok = PeminjamanRuangan::where('ruangan_id', $ruanganId)
+            ->whereNotIn('status', ['Selesai', 'Ditolak', 'Batal'])
+            ->where(function ($query) use ($tglPinjam, $tglSelesai) {
+                $query->whereBetween('tgl_pinjam', [$tglPinjam, $tglSelesai])
+                      ->orWhereBetween('tgl_selesai', [$tglPinjam, $tglSelesai]);
+            })->exists();
+
+        if ($bentrok) {
+            return response()->json(['status' => 'Tidaksedia', 'message' => 'Ruangan terpakai']);
+        }
+
+        return response()->json(['status' => 'Tersedia', 'message' => 'Tersedia']);
     }
-}
+
+    public function destroy($id)
+    {
+        DB::transaction(function () use ($id) {
+            $peminjaman = PeminjamanRuangan::findOrFail($id);
+            $ruanganId = $peminjaman->ruangan_id;
+
+            $peminjaman->delete();
+
+            // Kembalikan status ruangan ke 'Tersedia' jika tidak ada peminjaman aktif lainnya
+            $masihAdaPinjaman = PeminjamanRuangan::where('ruangan_id', $ruanganId)
+                ->whereNotIn('status', ['Selesai', 'Ditolak', 'Batal'])
+                ->exists();
+
+            if (!$masihAdaPinjaman) {
+                Ruangan::where('id', $ruanganId)->update(['status' => 'Tersedia']);
+            }
+        });
+
+        return redirect()->route('peminjaman-ruangan.index')->with('success', 'Data peminjaman berhasil dihapus!');
+    }
+
+    public function cetakPrint()
+    {
+        $peminjamans = PeminjamanRuangan::with('ruangan')->latest()->get();
+        return view('admin.peminjaman-ruangan.cetak', compact('peminjamans'));
+    }
+
+    public function cetakBukti($id)
+    {
+        $peminjaman = PeminjamanRuangan::with('ruangan')->findOrFail($id);
+        return view('admin.peminjaman-ruangan.cetak_bukti', compact('peminjaman'));
+    }
 }

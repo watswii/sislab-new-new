@@ -2,12 +2,12 @@
 
 @section('content')
 <style>
-    /* Styling Card Banner Welcome */
+    /* Styling Card Banner Welcome (Support Light & Dark Mode) */
     .welcome-card {
-        border: none;
+        border: 1px solid var(--bs-border-color);
         border-radius: 16px;
         position: relative;
-        background: var(--bs-body-bg);
+        background-color: var(--bs-body-bg);
         overflow: hidden;
     }
     .welcome-card::before {
@@ -20,48 +20,50 @@
         background: linear-gradient(90deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
     }
 
-    /* Styling Stat Cards */
+    /* Styling Stat Cards (Support Light & Dark Mode) */
     .stat-card {
-        border: none;
+        border: 1px solid var(--bs-border-color);
         border-radius: 16px;
         transition: transform 0.2s ease, box-shadow 0.2s ease;
-        background: var(--bs-body-bg);
+        background-color: var(--bs-body-bg);
     }
     .stat-card:hover {
         transform: translateY(-3px);
     }
     .stat-icon {
-        width: 54px;
-        height: 54px;
-        border-radius: 14px;
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
         color: #fff;
-        font-size: 1.5rem;
+        font-size: 1.4rem;
         flex-shrink: 0;
     }
 
     /* Skema Warna Ikon */
-    .bg-icon-teal { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
-    .bg-icon-cyan { background: linear-gradient(135deg, #06b6d4, #0891b2); box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3); }
-    .bg-icon-orange { background: linear-gradient(135deg, #f97316, #ea580c); box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3); }
-    .bg-icon-indigo { background: linear-gradient(135deg, #4f46e5, #4338ca); box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3); }
-    .bg-icon-emerald { background: linear-gradient(135deg, #10b981, #047857); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
-    .bg-icon-amber { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3); }
-    .bg-icon-pink { background: linear-gradient(135deg, #ec4899, #db2777); box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3); }
+    .bg-icon-teal { background: linear-gradient(135deg, #10b981, #059669); }
+    .bg-icon-cyan { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+    .bg-icon-orange { background: linear-gradient(135deg, #f97316, #ea580c); }
+    .bg-icon-indigo { background: linear-gradient(135deg, #4f46e5, #4338ca); }
+    .bg-icon-emerald { background: linear-gradient(135deg, #10b981, #047857); }
+    .bg-icon-amber { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .bg-icon-pink { background: linear-gradient(135deg, #ec4899, #db2777); }
+    .bg-icon-red { background: linear-gradient(135deg, #ef4444, #dc2626); }
 
     .stat-title {
-        font-size: 0.725rem;
+        font-size: 0.75rem;
         font-weight: 700;
         letter-spacing: 0.5px;
-        color: #6c757d;
+        color: var(--bs-secondary-color);
         text-transform: uppercase;
     }
     .stat-value {
-        font-size: 1.8rem;
+        font-size: 1.75rem;
         font-weight: 800;
         line-height: 1;
+        color: var(--bs-body-color);
     }
 </style>
 
@@ -72,7 +74,7 @@
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
             <div>
                 <h3 class="fw-bold text-body mb-1">Dashboard Admin</h3>
-                <p class="text-muted m-0 small">Selamat datang kembali! Berikut ringkasan sistem Anda</p>
+                <p class="text-body-secondary m-0 small">Selamat datang kembali! Ringkasan Sistem Laboratorium & Inventaris</p>
             </div>
             <div>
                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-2 fw-semibold">
@@ -93,7 +95,7 @@
                     </div>
                     <div>
                         <div class="stat-title">Total Kategori</div>
-                        <div class="stat-value text-body mt-1">{{ $totalKategori ?? 2 }}</div>
+                        <div class="stat-value mt-1">{{ $totalKategori }}</div>
                     </div>
                 </div>
             </div>
@@ -108,7 +110,7 @@
                     </div>
                     <div>
                         <div class="stat-title">Total Barang</div>
-                        <div class="stat-value text-body mt-1">{{ $totalBarang ?? 1 }}</div>
+                        <div class="stat-value mt-1">{{ $totalBarang }}</div>
                     </div>
                 </div>
             </div>
@@ -123,17 +125,17 @@
                     </div>
                     <div>
                         <div class="stat-title">Total Ruangan</div>
-                        <div class="stat-value text-body mt-1">{{ $totalRuangan ?? 0 }}</div>
+                        <div class="stat-value mt-1">{{ $totalRuangan }}</div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- 3. Transaksi & Pengembalian (Baris 2: 4 Card) -->
-    <div class="row g-3">
+    <!-- 3. Transaksi & Perawatan (Baris 2: 5 Card) -->
+    <div class="row g-3 mb-4">
         <!-- Peminjaman Ruangan -->
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-12 col-sm-6 col-xl">
             <div class="card stat-card shadow-sm p-3">
                 <div class="d-flex align-items-center gap-3">
                     <div class="stat-icon bg-icon-indigo">
@@ -141,14 +143,14 @@
                     </div>
                     <div>
                         <div class="stat-title">Peminjaman Ruangan</div>
-                        <div class="stat-value text-body mt-1">{{ $peminjamanRuangan ?? 0 }}</div>
+                        <div class="stat-value mt-1">{{ $peminjamanRuangan }}</div>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- Peminjaman Barang -->
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-12 col-sm-6 col-xl">
             <div class="card stat-card shadow-sm p-3">
                 <div class="d-flex align-items-center gap-3">
                     <div class="stat-icon bg-icon-emerald">
@@ -156,14 +158,14 @@
                     </div>
                     <div>
                         <div class="stat-title">Peminjaman Barang</div>
-                        <div class="stat-value text-body mt-1">{{ $peminjamanBarang ?? 2 }}</div>
+                        <div class="stat-value mt-1">{{ $peminjamanBarang }}</div>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- Pengembalian Ruangan -->
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-12 col-sm-6 col-xl">
             <div class="card stat-card shadow-sm p-3">
                 <div class="d-flex align-items-center gap-3">
                     <div class="stat-icon bg-icon-amber">
@@ -171,14 +173,14 @@
                     </div>
                     <div>
                         <div class="stat-title">Pengembalian Ruangan</div>
-                        <div class="stat-value text-body mt-1">{{ $pengembalianRuangan ?? 1 }}</div>
+                        <div class="stat-value mt-1">{{ $pengembalianRuangan }}</div>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- Pengembalian Barang -->
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-12 col-sm-6 col-xl">
             <div class="card stat-card shadow-sm p-3">
                 <div class="d-flex align-items-center gap-3">
                     <div class="stat-icon bg-icon-pink">
@@ -186,7 +188,22 @@
                     </div>
                     <div>
                         <div class="stat-title">Pengembalian Barang</div>
-                        <div class="stat-value text-body mt-1">{{ $pengembalianBarang ?? 1 }}</div>
+                        <div class="stat-value mt-1">{{ $pengembalianBarang }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Maintenance Ruangan -->
+        <div class="col-12 col-sm-6 col-xl">
+            <div class="card stat-card shadow-sm p-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-icon-red">
+                        <i class="bi bi-tools"></i>
+                    </div>
+                    <div>
+                        <div class="stat-title">Maintenance Ruangan</div>
+                        <div class="stat-value mt-1">{{ $maintenanceRuangan }}</div>
                     </div>
                 </div>
             </div>

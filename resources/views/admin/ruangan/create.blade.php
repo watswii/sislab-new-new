@@ -4,10 +4,12 @@
 <div class="container-fluid px-0">
     <div class="row justify-content-center">
         <div class="col-md-9">
-            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-body">
+            <div class="card border border-secondary-subtle shadow-sm rounded-4 p-4 p-md-5 bg-body">
                 <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h5 class="fw-bold mb-0 text-body">Tambah Data Ruangan</h5>
-                    <a href="{{ route('ruangan.index') }}" class="btn btn-secondary btn-sm rounded-3 px-3">
+                    <h4 class="fw-bold mb-0 text-body">
+                        <i class="bi bi-door-open text-primary me-2"></i>Tambah Data Ruangan
+                    </h4>
+                    <a href="{{ route('ruangan.index') }}" class="btn btn-outline-secondary rounded-3">
                         <i class="bi bi-arrow-left me-1"></i> Kembali
                     </a>
                 </div>
@@ -16,18 +18,21 @@
                     @csrf
                     
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Nama Ruangan</label>
-                        <input type="text" name="nama_ruangan" class="form-control rounded-3 py-2 px-3" placeholder="Contoh: Lab RPL & PPLG" required>
+                        <label class="form-label fw-semibold text-body">Nama Ruangan</label>
+                        <input type="text" name="nama_ruangan" class="form-control rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle @error('nama_ruangan') is-invalid @enderror" placeholder="Contoh: Lab RPL & PPLG" required>
+                        @error('nama_ruangan')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <div class="row mb-4">
                         <div class="col-md-6 mb-3 mb-md-0">
-                            <label class="form-label fw-semibold">Lokasi Ruangan</label>
-                            <input type="text" name="lokasi" class="form-control rounded-3 py-2 px-3" placeholder="Contoh: Lantai 2 Gedung B">
+                            <label class="form-label fw-semibold text-body">Lokasi Ruangan</label>
+                            <input type="text" name="lokasi" class="form-control rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle" placeholder="Contoh: Lantai 2 Gedung B">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Status Ruangan</label>
-                            <select name="status" class="form-select rounded-3 py-2 px-3" required>
+                            <label class="form-label fw-semibold text-body">Status Ruangan</label>
+                            <select name="status" class="form-select rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle" required>
                                 <option value="tersedia" selected>Tersedia</option>
                                 <option value="dipinjam">Dipinjam</option>
                             </select>
@@ -38,18 +43,18 @@
                     <div class="mb-4">
                         <label class="fw-semibold text-body mb-2 d-block">Daftar Barang dalam Ruangan</label>
                         <div class="table-responsive">
-                            <table class="table table-bordered align-middle" id="table-barang">
-                                <thead class="table-light text-center">
-                                    <tr>
-                                        <th style="width: 45%;">Nama Barang</th>
-                                        <th style="width: 45%;">Jumlah</th>
-                                        <th style="width: 10%;">Aksi</th>
+                            <table class="table table-bordered align-middle border-secondary-subtle" id="table-barang">
+                                <thead>
+                                    <tr class="border-bottom border-secondary-subtle text-center">
+                                        <th style="width: 45%;" class="text-body-secondary">Nama Barang</th>
+                                        <th style="width: 45%;" class="text-body-secondary">Jumlah</th>
+                                        <th style="width: 10%;" class="text-body-secondary">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr>
                                         <td>
-                                            <select name="barang_id[]" class="form-select rounded-3">
+                                            <select name="barang_id[]" class="form-select rounded-3 bg-body text-body border-secondary-subtle">
                                                 <option value="" selected disabled>Pilih Barang</option>
                                                 @foreach($barangs as $b)
                                                     <option value="{{ $b->id }}">{{ $b->nama_barang }}</option>
@@ -57,16 +62,16 @@
                                             </select>
                                         </td>
                                         <td>
-                                            <input type="number" name="jumlah_barang[]" class="form-control rounded-3" min="1" placeholder="1">
+                                            <input type="number" name="jumlah_barang[]" class="form-control rounded-3 bg-body text-body border-secondary-subtle" min="1" placeholder="1">
                                         </td>
                                         <td class="text-center">
-                                            <button type="button" class="btn btn-danger btn-sm rounded-3 remove-row"><i class="bi bi-trash-fill"></i></button>
+                                            <button type="button" class="btn btn-outline-danger btn-sm rounded-3 remove-row"><i class="bi bi-trash-fill"></i></button>
                                         </td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
-                        <button type="button" class="btn btn-success btn-sm rounded-3" id="add-barang">
+                        <button type="button" class="btn btn-outline-primary btn-sm rounded-3" id="add-barang">
                             <i class="bi bi-plus-lg me-1"></i> Tambah Barang
                         </button>
                     </div>
@@ -75,18 +80,18 @@
                     <div class="mb-4">
                         <label class="fw-semibold text-body mb-2 d-block">Daftar Komponen dalam Ruangan</label>
                         <div class="table-responsive">
-                            <table class="table table-bordered align-middle" id="table-komponen">
-                                <thead class="table-light text-center">
-                                    <tr>
-                                        <th style="width: 45%;">Nama Komponen</th>
-                                        <th style="width: 45%;">Jumlah</th>
-                                        <th style="width: 10%;">Aksi</th>
+                            <table class="table table-bordered align-middle border-secondary-subtle" id="table-komponen">
+                                <thead>
+                                    <tr class="border-bottom border-secondary-subtle text-center">
+                                        <th style="width: 45%;" class="text-body-secondary">Nama Komponen</th>
+                                        <th style="width: 45%;" class="text-body-secondary">Jumlah</th>
+                                        <th style="width: 10%;" class="text-body-secondary">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr>
                                         <td>
-                                            <select name="komponen_id[]" class="form-select rounded-3">
+                                            <select name="komponen_id[]" class="form-select rounded-3 bg-body text-body border-secondary-subtle">
                                                 <option value="" selected disabled>Pilih Komponen</option>
                                                 @foreach($komponens as $k)
                                                     <option value="{{ $k->id }}">{{ $k->nama_komponen }}</option>
@@ -94,23 +99,65 @@
                                             </select>
                                         </td>
                                         <td>
-                                            <input type="number" name="jumlah_komponen[]" class="form-control rounded-3" min="1" placeholder="1">
+                                            <input type="number" name="jumlah_komponen[]" class="form-control rounded-3 bg-body text-body border-secondary-subtle" min="1" placeholder="1">
                                         </td>
                                         <td class="text-center">
-                                            <button type="button" class="btn btn-danger btn-sm rounded-3 remove-row"><i class="bi bi-trash-fill"></i></button>
+                                            <button type="button" class="btn btn-outline-danger btn-sm rounded-3 remove-row"><i class="bi bi-trash-fill"></i></button>
                                         </td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
-                        <button type="button" class="btn btn-success btn-sm rounded-3" id="add-komponen">
+                        <button type="button" class="btn btn-outline-primary btn-sm rounded-3" id="add-komponen">
                             <i class="bi bi-plus-lg me-1"></i> Tambah Komponen
                         </button>
                     </div>
 
-                    <button type="submit" class="btn btn-primary rounded-3 px-4">
-                        <i class="bi bi-floppy me-1"></i> Simpan Data
-                    </button>
+                    <!-- Daftar Barang Rusak / Mati dalam Ruangan -->
+                    <div class="mb-4">
+                        <label class="fw-semibold text-body mb-2 d-block text-danger">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i> Daftar Barang Rusak / Mati dalam Ruangan
+                        </label>
+                        <div class="table-responsive">
+                            <table class="table table-bordered align-middle border-secondary-subtle" id="table-barang-rusak">
+                                <thead>
+                                    <tr class="border-bottom border-secondary-subtle text-center">
+                                        <th style="width: 45%;" class="text-body-secondary">Nama Barang Rusak</th>
+                                        <th style="width: 45%;" class="text-body-secondary">Jumlah</th>
+                                        <th style="width: 10%;" class="text-body-secondary">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <select name="barang_rusak_id[]" class="form-select rounded-3 bg-body text-body border-secondary-subtle">
+                                                <option value="" selected disabled>Pilih Barang Rusak</option>
+                                                @foreach($barangs as $b)
+                                                    <option value="{{ $b->id }}">{{ $b->nama_barang }}</option>
+                                                @endforeach
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <input type="number" name="jumlah_barang_rusak[]" class="form-control rounded-3 bg-body text-body border-secondary-subtle" min="1" placeholder="1">
+                                        </td>
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-outline-danger btn-sm rounded-3 remove-row"><i class="bi bi-trash-fill"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <button type="button" class="btn btn-outline-danger btn-sm rounded-3" id="add-barang-rusak">
+                            <i class="bi bi-plus-lg me-1"></i> Tambah Barang Rusak
+                        </button>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ route('ruangan.index') }}" class="btn btn-outline-secondary rounded-3 px-4">Batal</a>
+                        <button type="submit" class="btn btn-primary rounded-3 px-4">
+                            <i class="bi bi-floppy me-1"></i> Simpan Ruangan
+                        </button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -123,7 +170,7 @@ document.addEventListener('DOMContentLoaded', function () {
         let row = `
             <tr>
                 <td>
-                    <select name="barang_id[]" class="form-select rounded-3">
+                    <select name="barang_id[]" class="form-select rounded-3 bg-body text-body border-secondary-subtle">
                         <option value="" selected disabled>Pilih Barang</option>
                         @foreach($barangs as $b)
                             <option value="{{ $b->id }}">{{ $b->nama_barang }}</option>
@@ -131,10 +178,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     </select>
                 </td>
                 <td>
-                    <input type="number" name="jumlah_barang[]" class="form-control rounded-3" min="1" placeholder="1">
+                    <input type="number" name="jumlah_barang[]" class="form-control rounded-3 bg-body text-body border-secondary-subtle" min="1" placeholder="1">
                 </td>
                 <td class="text-center">
-                    <button type="button" class="btn btn-danger btn-sm rounded-3 remove-row"><i class="bi bi-trash-fill"></i></button>
+                    <button type="button" class="btn btn-outline-danger btn-sm rounded-3 remove-row"><i class="bi bi-trash-fill"></i></button>
                 </td>
             </tr>`;
         document.querySelector('#table-barang tbody').insertAdjacentHTML('beforeend', row);
@@ -144,7 +191,7 @@ document.addEventListener('DOMContentLoaded', function () {
         let row = `
             <tr>
                 <td>
-                    <select name="komponen_id[]" class="form-select rounded-3">
+                    <select name="komponen_id[]" class="form-select rounded-3 bg-body text-body border-secondary-subtle">
                         <option value="" selected disabled>Pilih Komponen</option>
                         @foreach($komponens as $k)
                             <option value="{{ $k->id }}">{{ $k->nama_komponen }}</option>
@@ -152,13 +199,34 @@ document.addEventListener('DOMContentLoaded', function () {
                     </select>
                 </td>
                 <td>
-                    <input type="number" name="jumlah_komponen[]" class="form-control rounded-3" min="1" placeholder="1">
+                    <input type="number" name="jumlah_komponen[]" class="form-control rounded-3 bg-body text-body border-secondary-subtle" min="1" placeholder="1">
                 </td>
                 <td class="text-center">
-                    <button type="button" class="btn btn-danger btn-sm rounded-3 remove-row"><i class="bi bi-trash-fill"></i></button>
+                    <button type="button" class="btn btn-outline-danger btn-sm rounded-3 remove-row"><i class="bi bi-trash-fill"></i></button>
                 </td>
             </tr>`;
         document.querySelector('#table-komponen tbody').insertAdjacentHTML('beforeend', row);
+    });
+
+    document.getElementById('add-barang-rusak').addEventListener('click', function () {
+        let row = `
+            <tr>
+                <td>
+                    <select name="barang_rusak_id[]" class="form-select rounded-3 bg-body text-body border-secondary-subtle">
+                        <option value="" selected disabled>Pilih Barang Rusak</option>
+                        @foreach($barangs as $b)
+                            <option value="{{ $b->id }}">{{ $b->nama_barang }}</option>
+                        @endforeach
+                    </select>
+                </td>
+                <td>
+                    <input type="number" name="jumlah_barang_rusak[]" class="form-control rounded-3 bg-body text-body border-secondary-subtle" min="1" placeholder="1">
+                </td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-outline-danger btn-sm rounded-3 remove-row"><i class="bi bi-trash-fill"></i></button>
+                </td>
+            </tr>`;
+        document.querySelector('#table-barang-rusak tbody').insertAdjacentHTML('beforeend', row);
     });
 
     document.addEventListener('click', function (e) {

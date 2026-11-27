@@ -10,8 +10,13 @@ use App\Http\Controllers\PeminjamanRuanganController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PengembalianBarangController;
+use App\Http\Controllers\PengembalianRuanganController;
+use App\Http\Controllers\MaintenanceRuanganController;
+use App\Http\Controllers\UserController;
+use App\Http\Middleware\CheckRole;
 
-// Redirect Halaman Utama ke Dashboard
+// Redirect Halaman Utama
 Route::get('/', function () {
     return redirect()->route('dashboard');
 });
@@ -19,46 +24,47 @@ Route::get('/', function () {
 // Auth Route
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
-Route::post('/register', [AuthController::class, 'register'])->name('register.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Dashboard & Profile
-Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-Route::get('/profile', [ProfileController::class, 'index'])->name('profile')->middleware('auth');
+// Proteksi Autentikasi
+Route::middleware(['auth'])->group(function () {
+    
+    // Dashboard & Profile (Bisa diakses Semua Role)
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
 
-// Data Utama
-Route::get('/pic', function() { return view('admin.dashboard'); })->name('pic.index'); // Route dummy PIC jika belum ada controller
-Route::resource('kategori', KategoriController::class);
-Route::resource('barang', BarangController::class);
-Route::resource('ruangan', RuanganController::class);
+    // AKSES PEMINJAMAN & PENGEMBALIAN (Super Admin & Admin)
+    Route::middleware([CheckRole::class . ':super_admin,admin'])->group(function () {
+        // Peminjaman Barang & Cetak
+        Route::get('/peminjaman/cetak-pdf', [PeminjamanController::class, 'cetakPdf'])->name('peminjaman.cetakPdf');
+        Route::get('/peminjaman/cetak-bukti/{id}', [PeminjamanController::class, 'cetakBukti'])->name('peminjaman.cetakBukti');
+        Route::get('/admin/peminjaman/get-barang/{ruangan_id}', [PeminjamanController::class, 'getBarangByRuangan'])->name('peminjaman.getBarang');
+        Route::get('/peminjaman/pengembalian/{id}', [PeminjamanController::class, 'kembalikan'])->name('peminjaman.pengembalian');
+        Route::resource('peminjaman', PeminjamanController::class);
 
-// Data Komponen
-Route::get('/komponen', [KomponenController::class, 'index'])->name('komponen.index');
-Route::get('/komponen/create', [KomponenController::class, 'create'])->name('komponen.create');
-Route::post('/komponen', [KomponenController::class, 'store'])->name('komponen.store');
-Route::get('/komponen/{id}/edit', [KomponenController::class, 'edit'])->name('komponen.edit');
-Route::put('/komponen/{id}', [KomponenController::class, 'update'])->name('komponen.update');
-Route::delete('/komponen/{id}', [KomponenController::class, 'destroy'])->name('komponen.destroy');
+        // Pengembalian Barang
+        Route::get('/pengembalian-barang/get-detail/{id}', [PengembalianBarangController::class, 'getDetailPeminjaman'])->name('pengembalian-barang.getDetail');
+        Route::get('/admin/pengembalian-barang/cetak-laporan', [PengembalianBarangController::class, 'cetakLaporan'])->name('admin.pengembalian-barang.cetak');
+        Route::resource('pengembalian-barang', PengembalianBarangController::class);
 
-// Peminjaman
-Route::resource('peminjaman', PeminjamanController::class);
+        // Peminjaman Ruangan
+        Route::get('/peminjaman-ruangan/check', [PeminjamanRuanganController::class, 'checkKetersediaan'])->name('peminjaman-ruangan.check');
+        Route::get('/peminjaman-ruangan/cetak', [PeminjamanRuanganController::class, 'cetakPrint'])->name('peminjaman-ruangan.cetak');
+        Route::get('/peminjaman-ruangan/{id}/cetak-bukti', [PeminjamanRuanganController::class, 'cetakBukti'])->name('peminjaman-ruangan.cetakBukti');
+        Route::resource('peminjaman-ruangan', PeminjamanRuanganController::class);
 
-Route::get('/peminjaman-barang', [PeminjamanController::class, 'index'])->name('peminjaman.index');
-Route::get('/peminjaman-barang/create', [PeminjamanController::class, 'create'])->name('peminjaman.create');
-Route::post('/peminjaman-barang', [PeminjamanController::class, 'store'])->name('peminjaman.store');
-Route::patch('/peminjaman-barang/{id}/kembalikan', [PeminjamanController::class, 'kembalikan'])->name('peminjaman.kembalikan');
-Route::get('/peminjaman-barang/cetak-pdf', [PeminjamanController::class, 'cetakPdf'])->name('peminjaman.cetak-pdf');
-Route::get('/peminjaman-barang/{id}/cetak-bukti', [PeminjamanController::class, 'cetakBukti'])->name('peminjaman.cetak-bukti');
+        // Pengembalian Ruangan
+        Route::get('/pengembalian-ruangan/cetak-laporan', [PengembalianRuanganController::class, 'cetakLaporan'])->name('pengembalian-ruangan.cetak');
+        Route::resource('pengembalian-ruangan', PengembalianRuanganController::class);
+    });
 
-// Peminjaman Ruangan
-Route::get('/peminjaman-ruangan', [PeminjamanRuanganController::class, 'index'])->name('peminjaman-ruangan.index');
-Route::get('/peminjaman-ruangan/create', [PeminjamanRuanganController::class, 'create'])->name('peminjaman-ruangan.create');
-Route::post('/peminjaman-ruangan', [PeminjamanRuanganController::class, 'store'])->name('peminjaman-ruangan.store');
-
-// Pengembalian
-Route::get('/pengembalian-barang', [PeminjamanController::class, 'index'])->name('pengembalian-barang.index');
-Route::get('/pengembalian-ruangan', [PeminjamanRuanganController::class, 'index'])->name('pengembalian-ruangan.index');
-
-// Maintenance Ruangan
-Route::get('/maintenance-ruangan', function() { return view('admin.ruangan.index'); })->name('maintenance-ruangan.index');
+    // KHUSUS SUPER ADMIN (Master Data, Kelola Akun, Maintenance)
+    Route::middleware([CheckRole::class . ':super_admin'])->group(function () {
+        Route::resource('users', UserController::class);
+        Route::resource('kategori', KategoriController::class);
+        Route::resource('barang', BarangController::class);
+        Route::resource('ruangan', RuanganController::class);
+        Route::resource('komponen', KomponenController::class);
+        Route::resource('maintenance-ruangan', MaintenanceRuanganController::class);
+    });
+});

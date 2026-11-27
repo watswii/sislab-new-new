@@ -18,14 +18,14 @@
     </div>
 
     <!-- Table Section -->
-    <div class="card border-0 shadow-sm rounded-4 p-4 bg-body">
+    <div class="card border border-secondary-subtle shadow-sm rounded-4 p-4 bg-body">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead>
-                    <tr class="table-dark">
-                        <th class="text-center py-3" style="width: 10%; border-top-left-radius: 12px;">No</th>
-                        <th class="py-3" style="width: 65%;">Nama Kategori</th>
-                        <th class="text-center py-3" style="width: 25%; border-top-right-radius: 12px;">Aksi</th>
+                    <tr class="border-bottom border-secondary-subtle">
+                        <th class="text-center py-3 text-body-secondary" style="width: 10%;">No</th>
+                        <th class="py-3 text-body-secondary" style="width: 75%;">Nama Kategori</th>
+                        <th class="text-center py-3 text-body-secondary" style="width: 15%;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -34,19 +34,13 @@
                             <td class="text-center fw-bold text-body-secondary">{{ $index + 1 }}</td>
                             <td class="fw-semibold text-body">{{ $item->nama_kategori }}</td>
                             <td class="text-center">
-                                <div class="d-flex justify-content-center gap-2">
-                                    <a href="{{ route('kategori.edit', $item->id) }}" class="btn btn-outline-warning btn-sm rounded-3 px-3">
-                                        <i class="bi bi-pencil-fill me-1"></i> Edit
-                                    </a>
-                                    
-                                    <form action="{{ route('kategori.destroy', $item->id) }}" method="POST" id="delete-kategori-{{ $item->id }}">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="button" onclick="confirmDeleteKategori('{{ $item->id }}')" class="btn btn-outline-danger btn-sm rounded-3 px-3">
-                                            <i class="bi bi-trash-fill me-1"></i> Hapus
-                                        </button>
-                                    </form>
-                                </div>
+                                <form action="{{ route('kategori.destroy', $item->id) }}" method="POST" id="delete-kategori-{{ $item->id }}" class="d-inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="button" onclick="confirmDeleteKategori('{{ $item->id }}')" class="btn btn-outline-danger btn-sm rounded-3 px-3">
+                                        <i class="bi bi-trash-fill me-1"></i> Hapus
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     @empty

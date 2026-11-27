@@ -9,21 +9,26 @@ class Ruangan extends Model
 {
     use HasFactory;
 
-    protected $guarded = ['id'];
+    protected $fillable = [
+        'kode_ruangan',
+        'nama_ruangan',
+        'lokasi',
+        'status',
+    ];
 
-    // Relasi ke Model Barang
     public function barangs()
     {
-        return $this->belongsToMany(Barang::class, 'barang_ruangan')
-                    ->withPivot('jumlah')
-                    ->withTimestamps();
+        return $this->belongsToMany(Barang::class, 'barang_ruangan')->withPivot('jumlah');
     }
 
-    // Relasi ke Model Komponen
     public function komponens()
     {
-        return $this->belongsToMany(Komponen::class, 'komponen_ruangan')
-                    ->withPivot('jumlah')
-                    ->withTimestamps();
+        return $this->belongsToMany(Komponen::class, 'komponen_ruangan')->withPivot('jumlah');
     }
+
+    public function barangRusaks()
+{
+    return $this->belongsToMany(Barang::class, 'barang_rusak_ruangan', 'ruangan_id', 'barang_id')
+                ->withPivot('jumlah');
+}
 }

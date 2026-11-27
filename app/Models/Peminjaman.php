@@ -14,19 +14,17 @@ class Peminjaman extends Model
     protected $fillable = [
         'kode_peminjaman',
         'nama_peminjam',
-        'barang_id',
-        'jumlah',
+        'instansi',
         'tgl_pinjam',
         'tgl_kembali_rencana',
         'tgl_kembali_realisasi',
         'keperluan',
         'status',
         'catatan_admin',
-        'alasan_penolakan'
     ];
 
-    public function barang()
+    public function details()
     {
-        return $this->belongsTo(Barang::class, 'barang_id');
+        return $this->hasMany(PeminjamanDetail::class, 'peminjaman_id');
     }
 }

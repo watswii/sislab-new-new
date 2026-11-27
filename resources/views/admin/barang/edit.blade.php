@@ -4,7 +4,7 @@
 <div class="container-fluid px-0">
     <div class="row justify-content-center">
         <div class="col-md-7">
-            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-body">
+            <div class="card border border-secondary-subtle shadow-sm rounded-4 p-4 p-md-5 bg-body">
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h4 class="fw-bold mb-0 text-body">
                         <i class="bi bi-pencil-square text-warning me-2"></i>Edit Data Barang
@@ -27,12 +27,20 @@
 
                     <div class="mb-3">
                         <label class="form-label fw-semibold text-body">Nama Barang</label>
-                        <input type="text" name="nama_barang" class="form-control rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle" value="{{ old('nama_barang', $barang->nama_barang) }}" required>
+                        <input type="text" name="nama_barang" class="form-control rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle @error('nama_barang') is-invalid @enderror" value="{{ old('nama_barang', $barang->nama_barang) }}" required>
+                        @error('nama_barang')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-body">Stok Barang</label>
+                        <input type="number" name="stok" class="form-control rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle" value="{{ old('stok', $barang->stok) }}" min="0" required>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label fw-semibold text-body">Kategori</label>
-                        <select name="kategori_id" class="form-select rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle" required>
+                        <select name="kategori_id" class="form-select rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle @error('kategori_id') is-invalid @enderror" required>
                             <option value="">-- Pilih Kategori --</option>
                             @foreach($kategoris as $kategori)
                                 <option value="{{ $kategori->id }}" {{ old('kategori_id', $barang->kategori_id) == $kategori->id ? 'selected' : '' }}>
@@ -40,24 +48,15 @@
                                 </option>
                             @endforeach
                         </select>
+                        @error('kategori_id')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label fw-semibold text-body">Merk (Opsional)</label>
                         <input type="text" name="merk" class="form-control rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle" value="{{ old('merk', $barang->merk) }}">
                     </div>
-
-<div class="row">
-    <div class="col-md-6 mb-3">
-        <label class="form-label fw-semibold text-body">Denda Ringan (Rp)</label>
-        <input type="number" name="denda_ringan" class="form-control rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle" value="{{ old('denda_ringan', $barang->denda_ringan) }}" min="0">
-    </div>
-
-    <div class="col-md-6 mb-3">
-        <label class="form-label fw-semibold text-body">Denda Berat (Rp)</label>
-        <input type="number" name="denda_berat" class="form-control rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle" value="{{ old('denda_berat', $barang->denda_berat) }}" min="0">
-    </div>
-</div>
 
                     <div class="mb-4">
                         <label class="form-label fw-semibold text-body">Spesifikasi (Opsional)</label>

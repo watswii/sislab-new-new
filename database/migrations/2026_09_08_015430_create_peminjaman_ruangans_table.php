@@ -12,13 +12,10 @@ return new class extends Migration
             $table->id();
             $table->string('kode_peminjaman')->unique();
             $table->string('nama_peminjam');
+            $table->string('instansi')->nullable();
             $table->foreignId('ruangan_id')->constrained('ruangans')->onDelete('cascade');
             $table->date('tgl_pinjam');
-            $table->time('jam_mulai');
-            $table->time('jam_selesai');
-            $table->text('keperluan');
-            $table->string('status')->default('Menunggu Verifikasi Admin');
-            $table->text('alasan_penolakan')->nullable();
+            $table->date('tgl_selesai');
             $table->timestamps();
         });
     }

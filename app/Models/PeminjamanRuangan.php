@@ -11,25 +11,20 @@ class PeminjamanRuangan extends Model
 
     protected $table = 'peminjaman_ruangans';
 
+    // Cukup gunakan $fillable saja ($guarded dihapus)
     protected $fillable = [
         'kode_peminjaman',
-        'user_id',
+        'nama_peminjam',
+        'instansi',
         'ruangan_id',
         'tgl_pinjam',
-        'jam_mulai',
-        'jam_selesai',
-        'keperluan',
+        'tgl_selesai',
         'status',
-        'alasan_penolakan',
+        'catatan',
     ];
 
     public function ruangan()
     {
         return $this->belongsTo(Ruangan::class, 'ruangan_id');
-    }
-
-    public function user()
-    {
-        return $this->belongsTo(User::class, 'user_id');
     }
 }

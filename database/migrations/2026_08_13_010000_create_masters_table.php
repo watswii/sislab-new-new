@@ -28,11 +28,11 @@ return new class extends Migration
             $table->string('nama_barang');
             $table->foreignId('kategori_id')->constrained('kategoris')->onDelete('cascade');
             $table->string('merk')->nullable();
+            $table->decimal('denda_ringan', 12, 2)->default(0);
+            $table->decimal('denda_berat', 12, 2)->default(0);
             $table->text('spesifikasi')->nullable();
             $table->timestamps();
-            $table->decimal('denda_ringan', 12, 2)->default(0)->after('merk');
-            $table->decimal('denda_berat', 12, 2)->default(0)->after('denda_ringan');
-            });
+        });
 
         Schema::create('inventarises', function (Blueprint $table) {
             $table->id();

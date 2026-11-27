@@ -4,22 +4,30 @@
 <div class="container-fluid px-0">
     <div class="row justify-content-center">
         <div class="col-md-6">
-            <div class="card border-0 shadow-sm rounded-4 p-4 bg-body">
+            <div class="card border border-secondary-subtle shadow-sm rounded-4 p-4 p-md-5 bg-body">
                 <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h5 class="fw-bold mb-0">Tambah Komponen</h5>
-                    <a href="{{ route('komponen.index') }}" class="btn btn-outline-secondary btn-sm rounded-3">Kembali</a>
+                    <h4 class="fw-bold mb-0 text-body">
+                        <i class="bi bi-cpu text-primary me-2"></i>Tambah Komponen Baru
+                    </h4>
+                    <a href="{{ route('komponen.index') }}" class="btn btn-outline-secondary rounded-3">
+                        <i class="bi bi-arrow-left me-1"></i> Kembali
+                    </a>
                 </div>
 
                 <form action="{{ route('komponen.store') }}" method="POST">
                     @csrf
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Nama Komponen</label>
-                        <input type="text" name="nama_komponen" class="form-control rounded-3" placeholder="Contoh: Remote AC" required>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold text-body">Nama Komponen</label>
+                        <input type="text" name="nama_komponen" class="form-control rounded-3 py-2 px-3 bg-body text-body border-secondary-subtle @error('nama_komponen') is-invalid @enderror" value="{{ old('nama_komponen') }}" placeholder="Contoh: Remote AC, kabel HDMI, Proyektor" required>
+                        @error('nama_komponen')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <div class="d-flex justify-content-end gap-2">
-                        <a href="{{ route('komponen.index') }}" class="btn btn-light rounded-3">Batal</a>
-                        <button type="submit" class="btn btn-primary rounded-3">Simpan</button>
+                        <a href="{{ route('komponen.index') }}" class="btn btn-outline-secondary rounded-3 px-4">Batal</a>
+                        <button type="submit" class="btn btn-primary rounded-3 px-4">Simpan Komponen</button>
                     </div>
                 </form>
             </div>

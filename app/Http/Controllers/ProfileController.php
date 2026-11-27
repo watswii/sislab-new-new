@@ -11,7 +11,7 @@ class ProfileController extends Controller
 {
     public function index()
     {
-        return view('profile', [
+        return view('admin.profile', [
             'totalPengguna'  => User::count() ?? 2,
             'totalRuangan'   => Ruangan::count() ?? 0,
             'totalBarang'    => Barang::count() ?? 1,

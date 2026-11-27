@@ -13,19 +13,8 @@ return new class extends Migration
             $table->string('name');
             $table->string('email')->unique();
             $table->string('password');
-            
-            // 3 Role Utama System
-            $table->enum('role', ['super_admin', 'admin_gudang', 'kepala_gudang', 'user'])->default('user');
-            
-            // Identitas Pengguna
-            $table->enum('jenis_user', ['mahasiswa', 'dosen', 'staf'])->nullable();
-            $table->string('nomor_induk')->nullable()->unique(); // NIM / NIP
+            $table->enum('role', ['super_admin', 'admin_gudang', 'kepala_gudang'])->default('admin_gudang');
             $table->string('no_hp', 20)->nullable();
-            
-            // Status Akun
-            $table->boolean('is_blocked')->default(false);
-            $table->string('alasan_block')->nullable();
-
             $table->rememberToken();
             $table->timestamps();
         });

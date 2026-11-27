@@ -11,7 +11,7 @@ class RuanganController extends Controller
 {
     public function index()
     {
-        $ruangans = Ruangan::with(['barangs', 'komponens'])->latest()->get();
+        $ruangans = Ruangan::with(['barangs', 'komponens', 'barangRusaks'])->latest()->get();
         return view('admin.ruangan.index', compact('ruangans'));
     }
 
@@ -31,7 +31,6 @@ class RuanganController extends Controller
             'status'       => 'required|in:tersedia,dipinjam',
         ]);
 
-        // Generate Kode Ruangan Otomatis (Contoh hasil: RGN-001, RGN-002, dst)
         $latest = Ruangan::latest('id')->first();
         $nextId = $latest ? $latest->id + 1 : 1;
         $kodeRuangan = 'RGN-' . str_pad($nextId, 3, '0', STR_PAD_LEFT);
@@ -43,7 +42,7 @@ class RuanganController extends Controller
             'status'       => $request->status ?? 'tersedia',
         ]);
 
-        // Simpan relasi pivot barang
+        // Simpan pivot barang normal
         if ($request->has('barang_id')) {
             $syncBarang = [];
             foreach ($request->barang_id as $index => $barangId) {
@@ -55,7 +54,7 @@ class RuanganController extends Controller
             $ruangan->barangs()->attach($syncBarang);
         }
 
-        // Simpan relasi pivot komponen
+        // Simpan pivot komponen
         if ($request->has('komponen_id')) {
             $syncKomponen = [];
             foreach ($request->komponen_id as $index => $komponenId) {
@@ -67,12 +66,24 @@ class RuanganController extends Controller
             $ruangan->komponens()->attach($syncKomponen);
         }
 
+        // Simpan relasi pivot barang rusak / mati
+        if ($request->has('barang_rusak_id')) {
+            $syncRusak = [];
+            foreach ($request->barang_rusak_id as $index => $barangId) {
+                if ($barangId) {
+                    $jumlah = $request->jumlah_barang_rusak[$index] ?? 1;
+                    $syncRusak[$barangId] = ['jumlah' => $jumlah];
+                }
+            }
+            $ruangan->barangRusaks()->attach($syncRusak);
+        }
+
         return redirect()->route('ruangan.index')->with('success', 'Data ruangan berhasil ditambahkan!');
     }
 
     public function edit($id)
     {
-        $ruangan = Ruangan::with(['barangs', 'komponens'])->findOrFail($id);
+        $ruangan = Ruangan::with(['barangs', 'komponens', 'barangRusaks'])->findOrFail($id);
         $barangs = Barang::all();
         $komponens = Komponen::all();
 
@@ -96,7 +107,7 @@ class RuanganController extends Controller
             'status'       => $request->status,
         ]);
 
-        // Update/Sync relasi pivot barang
+        // Sync relasi pivot barang normal
         $syncBarang = [];
         if ($request->has('barang_id')) {
             foreach ($request->barang_id as $index => $barangId) {
@@ -108,7 +119,7 @@ class RuanganController extends Controller
         }
         $ruangan->barangs()->sync($syncBarang);
 
-        // Update/Sync relasi pivot komponen
+        // Sync relasi pivot komponen
         $syncKomponen = [];
         if ($request->has('komponen_id')) {
             foreach ($request->komponen_id as $index => $komponenId) {
@@ -119,6 +130,18 @@ class RuanganController extends Controller
             }
         }
         $ruangan->komponens()->sync($syncKomponen);
+
+        // Sync relasi pivot barang rusak / mati
+        $syncRusak = [];
+        if ($request->has('barang_rusak_id')) {
+            foreach ($request->barang_rusak_id as $index => $barangId) {
+                if ($barangId) {
+                    $jumlah = $request->jumlah_barang_rusak[$index] ?? 1;
+                    $syncRusak[$barangId] = ['jumlah' => $jumlah];
+                }
+            }
+        }
+        $ruangan->barangRusaks()->sync($syncRusak);
 
         return redirect()->route('ruangan.index')->with('success', 'Data ruangan berhasil diperbarui!');
     }
